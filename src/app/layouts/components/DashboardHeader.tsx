@@ -24,14 +24,13 @@ import {
 } from "../navConfig";
 import MenuIcon from "@mui/icons-material/Menu";
 import { ShoppingCartOutlined } from "@mui/icons-material";
+import { useCart } from "../../../features/new-order/context/cartContext";
 
 type Props = {
   drawerOpen: boolean;
   avatarUrl?: string;
   onDrawerToggle: () => void;
   isMobile: boolean;
-  cartItemsCount: number;
-  onCartClick: () => void;
 };
 
 export default function DashboardHeader({
@@ -39,12 +38,12 @@ export default function DashboardHeader({
   onDrawerToggle,
   avatarUrl,
   isMobile,
-  cartItemsCount,
-  onCartClick,
 }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+  const { openCart, totalItems } = useCart();
 
   function handleMenuOpen(event: MouseEvent<HTMLElement>) {
     setAnchorEl(event.currentTarget);
@@ -52,6 +51,10 @@ export default function DashboardHeader({
 
   function handleMenuClose() {
     setAnchorEl(null);
+  }
+
+  function handleCartOpen() {
+    openCart();
   }
 
   function performLogout() {
@@ -95,9 +98,9 @@ export default function DashboardHeader({
         <Stack direction="row" spacing={2} sx={{ ml: "auto" }}>
           <Box sx={{ display: "flex", alignItems: "center" }}>
             <Tooltip title="Cart">
-              <IconButton onClick={onCartClick} sx={{ p: 0 }}>
+              <IconButton onClick={handleCartOpen} sx={{ p: 0 }}>
                 <Badge
-                  badgeContent={cartItemsCount}
+                  badgeContent={totalItems}
                   color="secondary"
                   sx={{ mr: { md: 1 } }}
                 >

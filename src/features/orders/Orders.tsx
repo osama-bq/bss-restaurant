@@ -39,6 +39,7 @@ export default function Orders() {
     Per_Page: perPage,
     Search: debouncedSearch || undefined,
     Status: status === "all" ? undefined : status,
+    Sort: "-createdat",
   });
 
   return (

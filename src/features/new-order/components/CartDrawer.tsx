@@ -16,42 +16,29 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import type { Table } from "../../tables/types";
-import type { CartItem } from "../types";
 import { BASE_URL } from "../../../api/baseApi";
+import { useCart } from "../context/cartContext";
 
-type Props = {
-  open: boolean;
-  onClose: () => void;
-  table: Table | null;
-  items: CartItem[];
-  subtotal: number;
-  phone: string;
-  onPhoneChange: (value: string) => void;
-  onAdd: (foodId: number) => void;
-  onDecrease: (foodId: number) => void;
-  onPlaceOrder: () => void;
-  onPlaceOrderLoading: boolean;
-};
+export default function CartDrawer() {
+  const {
+    selectedTable,
+    cartOpen,
+    closeCart,
+    items,
+    subtotal,
+    phone,
+    setPhone,
+    addItem,
+    decreaseItem,
+    placeOrder,
+    isPlacingOrder,
+  } = useCart();
 
-export default function CartDrawer({
-  open,
-  onClose,
-  table,
-  items,
-  subtotal,
-  phone,
-  onPhoneChange,
-  onAdd,
-  onDecrease,
-  onPlaceOrder,
-  onPlaceOrderLoading,
-}: Props) {
   return (
     <Drawer
       anchor="right"
-      open={open}
-      onClose={onClose}
+      open={cartOpen}
+      onClose={closeCart}
       slotProps={{
         paper: {
           sx: {
@@ -83,14 +70,14 @@ export default function CartDrawer({
               <TableRestaurantOutlined fontSize="small" />
 
               <Typography variant="body2" color="text.secondary">
-                {table == null
+                {selectedTable == null
                   ? "No Table Selected"
-                  : `Table ${table.tableNumber}`}
+                  : `Table ${selectedTable.tableNumber}`}
               </Typography>
             </Stack>
           </Stack>
 
-          <IconButton onClick={onClose}>
+          <IconButton onClick={closeCart}>
             <Close />
           </IconButton>
         </Stack>
@@ -154,7 +141,7 @@ export default function CartDrawer({
                 >
                   <IconButton
                     size="small"
-                    onClick={() => onDecrease(item.food.id)}
+                    onClick={() => decreaseItem(item.food.id)}
                   >
                     <Remove fontSize="small" />
                   </IconButton>
@@ -168,7 +155,7 @@ export default function CartDrawer({
                     {item.quantity}
                   </Typography>
 
-                  <IconButton size="small" onClick={() => onAdd(item.food.id)}>
+                  <IconButton size="small" onClick={() => addItem(item.food)}>
                     <Add fontSize="small" />
                   </IconButton>
                 </Stack>
@@ -209,7 +196,7 @@ export default function CartDrawer({
             label="Phone number"
             placeholder="Optional"
             value={phone}
-            onChange={(event) => onPhoneChange(event.target.value)}
+            onChange={(event) => setPhone(event.target.value)}
             slotProps={{
               htmlInput: {
                 inputMode: "tel",
@@ -221,10 +208,10 @@ export default function CartDrawer({
             fullWidth
             variant="contained"
             size="large"
-            disabled={items.length === 0 || onPlaceOrderLoading}
-            onClick={onPlaceOrder}
+            disabled={items.length === 0 || isPlacingOrder}
+            onClick={placeOrder}
           >
-            {onPlaceOrderLoading ? "Placing order..." : "Place order"}
+            {isPlacingOrder ? "Placing order..." : "Place order"}
           </Button>
         </Stack>
       </Stack>
