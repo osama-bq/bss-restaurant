@@ -28,8 +28,8 @@ export interface EmployeeMutationPayload {
   nid: string;
   genderId: number;
 
-  image: string;
-  base64: string;
+  image?: string;
+  base64?: string;
 }
 
 export type EmployeeFormValues = {

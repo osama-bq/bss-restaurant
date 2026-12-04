@@ -114,6 +114,7 @@ export default function TableSelector({
                 sx={{
                   width: "100%",
                   alignItems: "center",
+                  flexWrap: "wrap",
                 }}
               >
                 <Avatar

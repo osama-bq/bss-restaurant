@@ -34,7 +34,7 @@ export default function FoodCard({ food, quantity, onAdd, onDecrease }: Props) {
         variant="rounded"
         sx={{
           width: "100%",
-          height: 150,
+          height: 180,
           borderRadius: 0,
         }}
       >
@@ -69,6 +69,7 @@ export default function FoodCard({ food, quantity, onAdd, onDecrease }: Props) {
 
         <Stack
           direction="row"
+          spacing={1}
           sx={{
             justifyContent: "space-between",
             alignItems: "center",
@@ -88,6 +89,7 @@ export default function FoodCard({ food, quantity, onAdd, onDecrease }: Props) {
                 sx={{
                   textDecoration: "line-through",
                   color: "text.secondary",
+                  fontSize: 12,
                 }}
               >
                 ৳{food.price}
@@ -107,7 +109,6 @@ export default function FoodCard({ food, quantity, onAdd, onDecrease }: Props) {
           ) : (
             <Stack
               direction="row"
-              spacing={0.5}
               sx={{
                 alignItems: "center",
               }}
@@ -116,13 +117,14 @@ export default function FoodCard({ food, quantity, onAdd, onDecrease }: Props) {
                 size="small"
                 aria-label={`Remove one ${food.name}`}
                 onClick={() => onDecrease(food.id)}
+                sx={{ px: 0.5 }}
               >
                 <Remove fontSize="small" />
               </IconButton>
 
               <Box
                 sx={{
-                  minWidth: 28,
+                  minWidth: 20,
                   textAlign: "center",
                 }}
               >

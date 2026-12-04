@@ -23,7 +23,7 @@ import { BASE_URL } from "../../../api/baseApi";
 type Props = {
   open: boolean;
   onClose: () => void;
-  table: Table;
+  table: Table | null;
   items: CartItem[];
   subtotal: number;
   phone: string;
@@ -83,7 +83,9 @@ export default function CartDrawer({
               <TableRestaurantOutlined fontSize="small" />
 
               <Typography variant="body2" color="text.secondary">
-                Table {table.tableNumber}
+                {table == null
+                  ? "No Table Selected"
+                  : `Table ${table.tableNumber}`}
               </Typography>
             </Stack>
           </Stack>

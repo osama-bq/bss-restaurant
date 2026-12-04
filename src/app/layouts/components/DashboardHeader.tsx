@@ -9,9 +9,11 @@ import {
   ListItemText,
   Menu,
   MenuItem,
+  Stack,
   Toolbar,
   Tooltip,
   Typography,
+  Badge,
 } from "@mui/material";
 import PersonIcon from "@mui/icons-material/Person";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -21,12 +23,15 @@ import {
   getTitleFromPathname,
 } from "../navConfig";
 import MenuIcon from "@mui/icons-material/Menu";
+import { ShoppingCartOutlined } from "@mui/icons-material";
 
 type Props = {
   drawerOpen: boolean;
   avatarUrl?: string;
   onDrawerToggle: () => void;
   isMobile: boolean;
+  cartItemsCount: number;
+  onCartClick: () => void;
 };
 
 export default function DashboardHeader({
@@ -34,6 +39,8 @@ export default function DashboardHeader({
   onDrawerToggle,
   avatarUrl,
   isMobile,
+  cartItemsCount,
+  onCartClick,
 }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -85,33 +92,48 @@ export default function DashboardHeader({
           {getTitleFromPathname(location.pathname)}
         </Typography>
 
-        <Box sx={{ ml: "auto" }}>
-          <Tooltip title="Open settings">
-            <IconButton onClick={handleMenuOpen} sx={{ p: 0 }}>
-              <Avatar alt="Profile Avatar" src={avatarUrl} />
-            </IconButton>
-          </Tooltip>
+        <Stack direction="row" spacing={2} sx={{ ml: "auto" }}>
+          <Box sx={{ display: "flex", alignItems: "center" }}>
+            <Tooltip title="Cart">
+              <IconButton onClick={onCartClick} sx={{ p: 0 }}>
+                <Badge
+                  badgeContent={cartItemsCount}
+                  color="secondary"
+                  sx={{ mr: { md: 1 } }}
+                >
+                  <ShoppingCartOutlined sx={{ color: "white" }} />
+                </Badge>
+              </IconButton>
+            </Tooltip>
+          </Box>
+          <Box sx={{ ml: "auto" }}>
+            <Tooltip title="Open settings">
+              <IconButton onClick={handleMenuOpen} sx={{ p: 0 }}>
+                <Avatar alt="Profile Avatar" src={avatarUrl} />
+              </IconButton>
+            </Tooltip>
 
-          <Menu
-            open={Boolean(anchorEl)}
-            anchorEl={anchorEl}
-            onClose={handleMenuClose}
-          >
-            <MenuItem onClick={handleMenuClose}>
-              <ListItemIcon>
-                <PersonIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText primary="Profile" />
-            </MenuItem>
+            <Menu
+              open={Boolean(anchorEl)}
+              anchorEl={anchorEl}
+              onClose={handleMenuClose}
+            >
+              <MenuItem onClick={handleMenuClose}>
+                <ListItemIcon>
+                  <PersonIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText primary="Profile" />
+              </MenuItem>
 
-            <MenuItem onClick={performLogout}>
-              <ListItemIcon>
-                <LogoutIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText primary="Logout" />
-            </MenuItem>
-          </Menu>
-        </Box>
+              <MenuItem onClick={performLogout}>
+                <ListItemIcon>
+                  <LogoutIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText primary="Logout" />
+              </MenuItem>
+            </Menu>
+          </Box>
+        </Stack>
       </Toolbar>
     </AppBar>
   );

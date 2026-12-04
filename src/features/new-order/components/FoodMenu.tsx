@@ -14,6 +14,8 @@ import type { Food } from "../../foods/types";
 import type { CartItem } from "../types";
 import OrderSummary from "./OrderSummary";
 import { useEffect, useState } from "react";
+import ErrorState from "../../../components/ErrorState";
+import EmptyState from "../../../components/EmptyState";
 
 type Props = {
   table: Table | null;
@@ -71,12 +73,12 @@ export default function FoodMenu({
     >
       <Stack
         direction="row"
-        spacing={1}
+        spacing={1.5}
         sx={{
           alignItems: "center",
         }}
       >
-        <TableRestaurantOutlined color="primary" />
+        <TableRestaurantOutlined color="primary" fontSize="large" />
 
         <Stack>
           <Typography variant="h6" sx={{ fontWeight: 600 }}>
@@ -149,9 +151,9 @@ export default function FoodMenu({
           ))}
         </Box>
       ) : error && foods.length === 0 ? (
-        <Typography color="error">Failed to load foods.</Typography>
+        <ErrorState title="Error" description="Failed to load foods." />
       ) : foods.length === 0 ? (
-        <Typography color="text.secondary">No foods found.</Typography>
+        <EmptyState />
       ) : (
         <>
           <Box
@@ -160,10 +162,10 @@ export default function FoodMenu({
               gridTemplateColumns: {
                 xs: "repeat(2, minmax(0, 1fr))",
                 sm: "repeat(3, minmax(0, 1fr))",
-                lg: "repeat(4, minmax(0, 1fr))",
+                xl: "repeat(4, minmax(0, 1fr))",
               },
               gap: 2,
-              gridAutoRows: "305px",
+              gridAutoRows: "335px",
               overflowY: "auto",
               maxHeight: "100%",
               "&::-webkit-scrollbar": {

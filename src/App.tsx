@@ -5,13 +5,16 @@ import { Provider } from "react-redux";
 import { store } from "./app/store.ts";
 import AuthSessionManager from "./app/auth/AuthSessionManager.tsx";
 import { CssBaseline } from "@mui/material";
+import CartProvider from "./features/new-order/context/CartProvider.ts";
 
 function App() {
   return (
     <Provider store={store}>
       <CssBaseline />
       <AuthSessionManager />
-      <RouterProvider router={router} />
+      <CartProvider>
+        <RouterProvider router={router} />
+      </CartProvider>
     </Provider>
   );
 }

@@ -170,10 +170,15 @@ export default function EmployeeFormDialog({
 
       nid: values.nid.trim(),
       genderId: Number(values.genderId),
-
-      image: values.image?.fileName ?? "",
-      base64: values.image?.base64 ?? "",
     };
+
+    if (values.image && values.image.base64 !== "") {
+      payload.image = values.image.fileName;
+      payload.base64 = values.image.base64;
+    } else if (values.image === null) {
+      payload.image = "";
+      payload.base64 = "";
+    }
 
     try {
       if (isEdit && employee) {
@@ -230,6 +235,7 @@ export default function EmployeeFormDialog({
           onSubmit={handleSubmit(onSubmit)}
           divider={<Divider flexItem />}
           spacing={3}
+          noValidate
         >
           <FormSection
             title="Profile photo"
@@ -250,14 +256,16 @@ export default function EmployeeFormDialog({
           >
             <Grid size={{ xs: 12, sm: 4 }}>
               <TextField
+                error={errors.firstName?.message ? true : false}
+                required
                 fullWidth
                 label="First name"
                 {...register("firstName", {
                   required: "First name is required",
                 })}
-                error={!!errors.firstName}
                 helperText={errors.firstName?.message}
               />
+              <p>{errors?.firstName?.message}</p>
             </Grid>
 
             <Grid size={{ xs: 12, sm: 4 }}>
@@ -270,6 +278,7 @@ export default function EmployeeFormDialog({
 
             <Grid size={{ xs: 12, sm: 4 }}>
               <TextField
+                required
                 fullWidth
                 label="Last name"
                 {...register("lastName", {
@@ -297,6 +306,7 @@ export default function EmployeeFormDialog({
                 name="genderId"
                 render={({ field, fieldState }) => (
                   <TextField
+                    required
                     select
                     fullWidth
                     label="Gender"
@@ -345,6 +355,7 @@ export default function EmployeeFormDialog({
           <FormSection title="Employment" description="Role and joining date.">
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
+                required
                 fullWidth
                 label="Designation"
                 {...register("designation", {
@@ -376,6 +387,7 @@ export default function EmployeeFormDialog({
           >
             <Grid size={{ xs: 12, sm: 12 }}>
               <TextField
+                required
                 fullWidth
                 label="Email"
                 type="email"
@@ -389,6 +401,7 @@ export default function EmployeeFormDialog({
 
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
+                required
                 fullWidth
                 label="Phone number"
                 {...register("phoneNumber", {
