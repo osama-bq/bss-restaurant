@@ -74,9 +74,9 @@ const baseQueryWithRefresh: BaseQueryFn<
    * Refresh failed.
    */
   if (!refreshSucceeded) {
-    notify.error(
-      "Your session has expired while loading data. Please log in again.",
-    );
+    // notify.error(
+    //   "Your session has expired while loading data. Please log in again.",
+    // );
     clearSession();
 
     return result;
