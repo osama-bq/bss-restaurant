@@ -7,6 +7,7 @@ import {
 } from "@reduxjs/toolkit/query/react";
 
 import { clearSession, refreshAccessToken } from "../app/auth/authRefresh";
+import { notify } from "../components/Notifier";
 
 export const BASE_URL = "https://bssrms.runasp.net";
 
@@ -73,6 +74,9 @@ const baseQueryWithRefresh: BaseQueryFn<
    * Refresh failed.
    */
   if (!refreshSucceeded) {
+    notify.error(
+      "Your session has expired while loading data. Please log in again.",
+    );
     clearSession();
 
     return result;

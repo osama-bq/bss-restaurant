@@ -1,4 +1,5 @@
 import { BASE_URL } from "../../api/baseApi";
+import { notify } from "../../components/Notifier";
 
 export type RefreshResponse = {
   accessToken: string;
@@ -38,6 +39,7 @@ async function performRefresh(): Promise<boolean> {
     if (!response.ok) {
       // response here can also be 401, which means the refresh token is invalid/expired.
       if (response.status === 401) {
+        notify.error("Your session has expired. Please log in again.");
         console.log("Refresh token is invalid or expired. Clearing session.");
         console.log("Access token:", localStorage.getItem("token"));
         console.log("Refresh token:", localStorage.getItem("refreshToken"));
@@ -47,6 +49,7 @@ async function performRefresh(): Promise<boolean> {
         );
         clearSession();
       } else {
+        notify.error("Failed to refresh your session. Please try again.");
         console.error("Failed to refresh access token:", response.statusText);
       }
       return false;
@@ -64,6 +67,9 @@ async function performRefresh(): Promise<boolean> {
 
     return true;
   } catch {
+    notify.error(
+      "Unable to refresh your session. Check your connection and try again.",
+    );
     return false;
   }
 }

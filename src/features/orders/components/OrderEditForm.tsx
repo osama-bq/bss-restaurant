@@ -23,7 +23,7 @@ import OrderDetailsFields, {
 } from "./order-edit/OrderDetailsFields";
 import OrderFoodPicker from "./order-edit/OrderFoodPicker";
 import OrderCartPanel from "./order-edit/OrderCartPanel";
-import { notify } from "../../../components/Notifier";
+import { getApiErrorMessage, notify } from "../../../components/Notifier";
 
 type Props = {
   open: boolean;
@@ -92,8 +92,8 @@ function OrderEditSession({ order, onClose }: SessionProps) {
 
       notify.success("Order updated successfully.");
       onClose();
-    } catch {
-      // [SNACKBAR HERE] Order update failed. ???
+    } catch (error) {
+      notify.error(getApiErrorMessage(error, "Failed to update the order."));
       setSubmitError("Failed to update the order. Please try again.");
     }
   };

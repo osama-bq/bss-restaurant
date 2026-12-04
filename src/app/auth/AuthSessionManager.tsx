@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { notify } from "../../components/Notifier";
 import { clearSession, refreshAccessToken } from "./authRefresh";
 
 const REFRESH_BEFORE_EXPIRY_MS = 300_000; // 5 minutes
@@ -102,6 +103,7 @@ export default function AuthSessionManager() {
         const success = await refreshAccessToken();
 
         if (!success) {
+          notify.error("Your session has expired. Please log in again.");
           clearSession();
           return;
         }
