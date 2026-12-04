@@ -27,7 +27,8 @@ type Props = {
   employees: Employee[];
   assignedIds: EmployeeId[];
   onClose: () => void;
-  onAssign: (employeeIds: EmployeeId[]) => void | Promise<void>;
+  onAssign: (employeeId: EmployeeId) => void | Promise<void>;
+  onUnassign: (employeeId: EmployeeId) => void | Promise<void>;
   isSubmitting?: boolean;
 };
 
@@ -37,9 +38,10 @@ export default function AssignStaffDialog({
   assignedIds,
   onClose,
   onAssign,
+  onUnassign,
   isSubmitting = false,
 }: Props) {
-  const [selected, setSelected] = useState<EmployeeId[]>([]);
+  const [selected, setSelected] = useState<EmployeeId[]>(assignedIds);
   const [search, setSearch] = useState("");
 
   const [prevOpen, setPrevOpen] = useState(open);
@@ -47,7 +49,7 @@ export default function AssignStaffDialog({
   if (open !== prevOpen) {
     setPrevOpen(open); // Sync the state
     if (open) {
-      setSelected([]);
+      setSelected(assignedIds);
       setSearch("");
     }
   }
@@ -55,30 +57,42 @@ export default function AssignStaffDialog({
   const available = useMemo(() => {
     const q = search.trim().toLowerCase();
 
-    return employees
-      .filter((e) => !assignedIds.includes(e.id))
-      .filter(
-        (e) =>
-          !q ||
-          e.user.fullName.toLowerCase().includes(q) ||
-          (e.designation ?? "").toLowerCase().includes(q),
-      );
-  }, [employees, assignedIds, search]);
+    return employees.filter(
+      (e) =>
+        !q ||
+        e.user.fullName.toLowerCase().includes(q) ||
+        (e.designation ?? "").toLowerCase().includes(q),
+    );
+  }, [employees, search]);
 
-  const hasAnyUnassigned = employees.some((e) => !assignedIds.includes(e.id));
+  const toggle = async (id: EmployeeId) => {
+    if (isSubmitting) return;
 
-  const toggle = (id: EmployeeId) =>
+    const wasAssigned = selected.includes(id);
+
     setSelected((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+      wasAssigned ? prev.filter((x) => x !== id) : [...prev, id],
     );
 
-  const handleSubmit = async () => {
     try {
-      await onAssign(selected);
-      notify.success("Staff assigned successfully.");
-      onClose();
+      if (wasAssigned) {
+        await onUnassign(id);
+        notify.success("Staff removed successfully.");
+      } else {
+        await onAssign(id);
+        notify.success("Staff assigned successfully.");
+      }
     } catch (error) {
-      notify.error(getApiErrorMessage(error, "Failed to assign staff."));
+      setSelected((prev) =>
+        wasAssigned ? [...prev, id] : prev.filter((x) => x !== id),
+      );
+
+      notify.error(
+        getApiErrorMessage(
+          error,
+          wasAssigned ? "Failed to remove staff." : "Failed to assign staff.",
+        ),
+      );
     }
   };
 
@@ -100,7 +114,7 @@ export default function AssignStaffDialog({
           component="span"
           sx={{ display: "block", fontWeight: 400 }}
         >
-          Select the employees to assign to this table.
+          Check an employee to assign them, or uncheck to remove them.
         </Typography>
       </DialogTitle>
 
@@ -112,7 +126,7 @@ export default function AssignStaffDialog({
             placeholder="Search employees"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            disabled={!hasAnyUnassigned}
+            disabled={employees.length === 0}
           />
         </Stack>
 
@@ -122,9 +136,9 @@ export default function AssignStaffDialog({
             color="text.secondary"
             sx={{ p: 3, textAlign: "center" }}
           >
-            {hasAnyUnassigned
-              ? "No employees match your search."
-              : "All employees are already assigned to this table."}
+            {employees.length === 0
+              ? "No employees are available."
+              : "No employees match your search."}
           </Typography>
         ) : (
           <List sx={{ maxHeight: 360, overflowY: "auto", px: 1 }}>
@@ -141,6 +155,7 @@ export default function AssignStaffDialog({
                     <Checkbox
                       edge="start"
                       checked={isChecked}
+                      disabled={isSubmitting}
                       tabIndex={-1}
                       disableRipple
                       sx={{ mr: 1 }}
@@ -173,19 +188,7 @@ export default function AssignStaffDialog({
 
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button onClick={onClose} disabled={isSubmitting} color="inherit">
-          Cancel
-        </Button>
-
-        <Button
-          variant="contained"
-          onClick={handleSubmit}
-          disabled={selected.length === 0 || isSubmitting}
-        >
-          {isSubmitting
-            ? "Assigning..."
-            : selected.length > 0
-              ? `Assign (${selected.length})`
-              : "Assign"}
+          Close
         </Button>
       </DialogActions>
     </Dialog>

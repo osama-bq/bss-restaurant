@@ -1,25 +1,5 @@
-import {
-  Add,
-  ExpandMore,
-  PersonOffOutlined,
-  PersonOutlined,
-} from "@mui/icons-material";
-import {
-  Avatar,
-  AvatarGroup,
-  Box,
-  Button,
-  ButtonBase,
-  IconButton,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  Popover,
-  Stack,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Add, PersonOutlined } from "@mui/icons-material";
+import { Avatar, AvatarGroup, Button, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 import type { EmployeeTable } from "../types";
 import type { Employee } from "../../employees/type";
@@ -30,10 +10,7 @@ import AssignStaffDialog from "./AssignStaffDialog";
 import {
   useCreateEmployeeTableRangeMutation,
   useDeleteEmployeeTableMutation,
-  useGetEmployeeTablesQuery,
 } from "../../../api/employeeTables.api";
-import LoadingOverlay from "../../../components/LodingOverlay";
-import { getApiErrorMessage, notify } from "../../../components/Notifier";
 
 const ALL = 100000; // A large number to fetch all employees
 
@@ -46,7 +23,6 @@ type Props = {
 
 export default function TableStaff({ tableId, employees }: Props) {
   const [assignOpen, setAssignOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const { data: response } = useGetEmployeesQuery({
     Page: 1,
@@ -63,8 +39,6 @@ export default function TableStaff({ tableId, employees }: Props) {
     return image ? `${BASE_URL}/images/user/${image}` : "";
   };
 
-  const { data: employeeTables = [] } = useGetEmployeeTablesQuery();
-
   const [createEmployeeTableRange, createState] =
     useCreateEmployeeTableRangeMutation();
 
@@ -72,35 +46,20 @@ export default function TableStaff({ tableId, employees }: Props) {
 
   const isMutating = createState.isLoading || deleteState.isLoading;
 
-  const handleAssign = async (employeeIds: EmployeeId[]) => {
-    const payload = employeeIds.map((employeeId) => ({
-      employeeId,
-      tableId,
-    }));
-
-    await createEmployeeTableRange(payload).unwrap();
+  const handleAssign = async (employeeId: EmployeeId) => {
+    await createEmployeeTableRange([{ employeeId, tableId }]).unwrap();
   };
 
-  const handleRemove = async (employeeId: EmployeeId) => {
-    const relation = employeeTables.find(
-      (item) =>
-        item.employee.employeeId === employeeId &&
-        item.table.tableId === tableId,
+  const handleUnassign = async (employeeId: EmployeeId) => {
+    const relation = employees.find(
+      (employee) => employee.employeeId === employeeId,
     );
 
     if (!relation) {
-      notify.error("Failed to find the staff assignment relation.");
-      return;
+      throw new Error("Failed to find the staff assignment relation.");
     }
 
-    try {
-      await deleteEmployeeTable(relation.employeeTableId).unwrap();
-      notify.success("Staff removed successfully.");
-    } catch (error) {
-      notify.error(getApiErrorMessage(error, "Failed to remove staff."));
-    }
-
-    setAnchorEl(null);
+    await deleteEmployeeTable(relation.employeeTableId).unwrap();
   };
 
   return (
@@ -134,11 +93,11 @@ export default function TableStaff({ tableId, employees }: Props) {
           </Typography>
         </Stack>
       ) : (
-        <ButtonBase
-          onClick={(e) => setAnchorEl(e.currentTarget)}
+        <Stack
+          direction="row"
           aria-label="View assigned staff"
           sx={{
-            justifyContent: "flex-start",
+            alignItems: "center",
             borderRadius: 1,
             width: "100%",
             gap: 1,
@@ -162,65 +121,8 @@ export default function TableStaff({ tableId, employees }: Props) {
               ? employees[0].name
               : `${employees.length} staff assigned`}
           </Typography>
-
-          <ExpandMore fontSize="small" sx={{ color: "text.secondary" }} />
-        </ButtonBase>
+        </Stack>
       )}
-
-      <Popover
-        open={Boolean(anchorEl)}
-        anchorEl={anchorEl}
-        onClose={() => setAnchorEl(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-        transformOrigin={{ vertical: "top", horizontal: "left" }}
-        slotProps={{ paper: { sx: { width: 300, mt: 0.5 } } }}
-      >
-        <Box sx={{ px: 2, pt: 1.5, pb: 0.5 }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-            Assigned staff ({employees.length})
-          </Typography>
-        </Box>
-
-        <LoadingOverlay isFetching={isMutating}>
-          <List dense sx={{ maxHeight: 280, overflowY: "auto", pb: 1 }}>
-            {employees.map((employee) => (
-              <ListItem
-                key={employee.employeeId}
-                secondaryAction={
-                  <Tooltip title="Remove from table">
-                    <IconButton
-                      edge="end"
-                      size="small"
-                      color="error"
-                      aria-label={`Remove ${employee.name}`}
-                      disabled={isMutating}
-                      onClick={() => handleRemove(employee.employeeId)}
-                    >
-                      <PersonOffOutlined fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                }
-              >
-                <ListItemAvatar>
-                  <Avatar
-                    src={getImage(employee.employeeId)}
-                    alt={employee.name}
-                    sx={{ width: 32, height: 32 }}
-                  >
-                    {employee.name.charAt(0)}
-                  </Avatar>
-                </ListItemAvatar>
-
-                <ListItemText
-                  primary={employee.name}
-                  secondary={getEmployeeData(employee.employeeId)?.designation}
-                  slotProps={{ primary: { noWrap: true } }}
-                />
-              </ListItem>
-            ))}
-          </List>
-        </LoadingOverlay>
-      </Popover>
 
       <AssignStaffDialog
         open={assignOpen}
@@ -228,6 +130,7 @@ export default function TableStaff({ tableId, employees }: Props) {
         assignedIds={employees.map((e) => e.employeeId)}
         onClose={() => setAssignOpen(false)}
         onAssign={handleAssign}
+        onUnassign={handleUnassign}
         isSubmitting={isMutating}
       />
     </Stack>
