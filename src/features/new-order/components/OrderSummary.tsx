@@ -61,7 +61,7 @@ export default function OrderSummary({ items, totalItems, subtotal }: Props) {
             overflowX: "auto",
             minWidth: 0,
             flexGrow: 1,
-            pb: 0.5,
+            py: 0.5,
           }}
         >
           {items.map((item) => (
