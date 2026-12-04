@@ -26,6 +26,9 @@ import type {
   EmployeeMutationPayload,
 } from "../type";
 
+import { store } from "../../../app/store";
+import { employeesApi } from "../../../api/employees.api";
+
 import ImagePicker from "../../../components/ImagePicker";
 import { getApiErrorMessage, notify } from "../../../components/Notifier";
 
@@ -136,6 +139,7 @@ export default function EmployeeFormDialog({
     reset,
     setValue,
     watch,
+    setError,
     formState: { errors },
   } = useForm<EmployeeFormValues>({
     defaultValues: getDefaultValues(employee),
@@ -149,7 +153,63 @@ export default function EmployeeFormDialog({
     }
   }, [open, employee, reset]);
 
+  const isValid = async (values: EmployeeFormValues) => {
+    let valid = true;
+    // Handle duplicate email, phone number, or NID errors from the API response
+    const result = await store
+      .dispatch(
+        employeesApi.endpoints.getEmployees.initiate({
+          Page: 1,
+          Per_Page: 10000, // fetch all
+        }),
+      )
+      .unwrap();
+
+    const employees = result.data;
+
+    const emailExists = employees.some(
+      (employee) =>
+        employee.user?.email?.toLowerCase() === values.email.toLowerCase(),
+    );
+
+    const phoneExists = employees.some(
+      (employee) => employee.user?.phoneNumber === values.phoneNumber,
+    );
+
+    const nidExists = employees.some(
+      (employee) => employee.user?.nid === values.nid,
+    );
+
+    if (emailExists) {
+      setError("email", {
+        type: "manual",
+        message: "Email already exists",
+      });
+      valid = false;
+    }
+
+    if (phoneExists) {
+      setError("phoneNumber", {
+        type: "manual",
+        message: "Phone number already exists",
+      });
+      valid = false;
+    }
+
+    if (nidExists) {
+      setError("nid", {
+        type: "manual",
+        message: "NID already exists",
+      });
+      valid = false;
+    }
+
+    return valid;
+  };
+
   const onSubmit = async (values: EmployeeFormValues) => {
+    if (!(await isValid(values))) return;
+
     const payload: EmployeeMutationPayload = {
       designation: values.designation.trim(),
 
@@ -291,11 +351,16 @@ export default function EmployeeFormDialog({
 
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
+                required
                 fullWidth
                 label="Date of birth"
                 type="date"
                 slotProps={dateFieldSlotProps}
-                {...register("dob")}
+                {...register("dob", {
+                  required: "Date of birth is required",
+                })}
+                error={!!errors.dob}
+                helperText={errors.dob?.message}
               />
             </Grid>
 
@@ -404,6 +469,7 @@ export default function EmployeeFormDialog({
                 required
                 fullWidth
                 label="Phone number"
+                type="number"
                 {...register("phoneNumber", {
                   required: "Phone number is required",
                 })}
@@ -413,7 +479,17 @@ export default function EmployeeFormDialog({
             </Grid>
 
             <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField fullWidth label="NID" {...register("nid")} />
+              <TextField
+                required
+                fullWidth
+                label="NID"
+                type="number"
+                {...register("nid", {
+                  required: "NID is required",
+                })}
+                error={!!errors.nid}
+                helperText={errors.nid?.message}
+              />
             </Grid>
           </FormSection>
         </Stack>
