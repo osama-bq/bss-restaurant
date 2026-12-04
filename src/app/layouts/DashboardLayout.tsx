@@ -13,9 +13,9 @@ export default function DashboardLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const isTablet = useMediaQuery(theme.breakpoints.down("md"));
 
-  const currentWidth = isMobile
+  const currentWidth = isTablet
     ? 0
     : drawerOpen
       ? DRAWER_WIDTH
@@ -27,7 +27,7 @@ export default function DashboardLayout() {
         onDrawerToggle={() => setDrawerOpen(!drawerOpen)}
         drawerOpen={drawerOpen}
         avatarUrl={profile?.image}
-        isMobile={isMobile}
+        isMobile={isTablet}
       />
 
       <DashboardSidebar open={drawerOpen} />
@@ -37,7 +37,7 @@ export default function DashboardLayout() {
         sx={{
           ml: `${currentWidth}px`,
           pt: 8,
-          pb: isMobile ? "80px" : 0,
+          pb: isTablet ? "80px" : 0,
           transition: (theme) =>
             theme.transitions.create("margin", {
               easing: theme.transitions.easing.sharp,

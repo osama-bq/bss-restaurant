@@ -16,6 +16,8 @@ import OrderSummary from "./OrderSummary";
 import { useEffect, useState } from "react";
 import ErrorState from "../../../components/ErrorState";
 import EmptyState from "../../../components/EmptyState";
+import { theme } from "../../../theme/theme";
+import { useMediaQuery } from "@mui/material";
 
 type Props = {
   table: Table | null;
@@ -63,6 +65,8 @@ export default function FoodMenu({
 
   const foods = currentData?.data ?? [];
 
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
   return (
     <Stack
       spacing={2.5}
@@ -71,31 +75,35 @@ export default function FoodMenu({
         overflowY: "auto",
       }}
     >
-      <Stack
-        direction="row"
-        spacing={1.5}
-        sx={{
-          alignItems: "center",
-        }}
-      >
-        <TableRestaurantOutlined color="primary" fontSize="large" />
+      {!isMobile && (
+        <Stack
+          direction="row"
+          spacing={1.5}
+          sx={{
+            alignItems: "center",
+          }}
+        >
+          <TableRestaurantOutlined color="primary" fontSize="large" />
 
-        <Stack>
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
-            Table {table?.tableNumber}
-          </Typography>
+          <Stack>
+            <Typography variant="h6" sx={{ fontWeight: 600 }}>
+              Table {table?.tableNumber}
+            </Typography>
 
-          <Typography variant="body2" color="text.secondary">
-            {table?.numberOfSeats} seats
-          </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {table?.numberOfSeats} seats
+            </Typography>
+          </Stack>
         </Stack>
-      </Stack>
+      )}
 
-      <OrderSummary
-        items={cartItems}
-        totalItems={totalItems}
-        subtotal={subtotal}
-      />
+      {!isMobile && (
+        <OrderSummary
+          items={cartItems}
+          totalItems={totalItems}
+          subtotal={subtotal}
+        />
+      )}
 
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -105,9 +113,11 @@ export default function FoodMenu({
           alignItems: { xs: "stretch", sm: "center" },
         }}
       >
-        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-          Add food to cart ({foods.length})
-        </Typography>
+        {!isMobile && (
+          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+            Add food to cart ({foods.length})
+          </Typography>
+        )}
 
         <TextField
           size="small"
@@ -134,9 +144,9 @@ export default function FoodMenu({
           sx={{
             display: "grid",
             gridTemplateColumns: {
-              xs: "repeat(2, minmax(0, 1fr))",
-              sm: "repeat(3, minmax(0, 1fr))",
-              lg: "repeat(4, minmax(0, 1fr))",
+              xs: "repeat(1, minmax(0, 1fr))",
+              sm: "repeat(2, minmax(0, 1fr))",
+              md: "repeat(3, minmax(0, 1fr))",
             },
             gap: 2,
           }}
@@ -160,12 +170,12 @@ export default function FoodMenu({
             sx={{
               display: "grid",
               gridTemplateColumns: {
-                xs: "repeat(2, minmax(0, 1fr))",
-                sm: "repeat(3, minmax(0, 1fr))",
-                xl: "repeat(4, minmax(0, 1fr))",
+                xs: "repeat(1, minmax(0, 1fr))",
+                sm: "repeat(2, minmax(0, 1fr))",
+                md: "repeat(3, minmax(0, 1fr))",
               },
               gap: 2,
-              gridAutoRows: "335px",
+              gridAutoRows: "360px",
               overflowY: "auto",
               maxHeight: "100%",
               "&::-webkit-scrollbar": {

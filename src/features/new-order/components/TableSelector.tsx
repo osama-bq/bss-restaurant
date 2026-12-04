@@ -11,6 +11,8 @@ import {
 import type { Table } from "../../tables/types";
 import { BASE_URL } from "../../../api/baseApi";
 import ErrorState from "../../../components/ErrorState";
+import { theme } from "../../../theme/theme";
+import { useMediaQuery } from "@mui/material";
 
 type Props = {
   tables: Table[];
@@ -29,6 +31,8 @@ export default function TableSelector({
   onSelect,
   onRetry,
 }: Props) {
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
   if (isLoading) {
     return (
       <Stack
@@ -114,7 +118,6 @@ export default function TableSelector({
                 sx={{
                   width: "100%",
                   alignItems: "center",
-                  flexWrap: "wrap",
                 }}
               >
                 <Avatar
@@ -143,24 +146,26 @@ export default function TableSelector({
                   </Typography>
                 </Stack>
 
-                <Chip
-                  size="small"
-                  variant="outlined"
-                  color={
-                    table.isOccupied
-                      ? "warning"
-                      : selected
-                        ? "primary"
-                        : "success"
-                  }
-                  label={
-                    table.isOccupied
-                      ? "Occupied"
-                      : selected
-                        ? "Selected"
-                        : "Available"
-                  }
-                />
+                {!isMobile && (
+                  <Chip
+                    size="small"
+                    variant="outlined"
+                    color={
+                      table.isOccupied
+                        ? "warning"
+                        : selected
+                          ? "primary"
+                          : "success"
+                    }
+                    label={
+                      table.isOccupied
+                        ? "Occupied"
+                        : selected
+                          ? "Selected"
+                          : "Available"
+                    }
+                  />
+                )}
               </Stack>
             </ButtonBase>
           </Card>
