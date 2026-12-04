@@ -7,9 +7,10 @@ import DashboardSidebar from "./components/DashboardSidebar";
 import { COLLAPSED_WIDTH, DRAWER_WIDTH } from "./navConfig";
 
 import CartDrawer from "../../features/new-order/components/CartDrawer";
+import type { User } from "../../features/auth/type";
 
 export default function DashboardLayout() {
-  const profile = useLoaderData() as { image?: string };
+  const profile = useLoaderData() as User;
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const theme = useTheme();
@@ -26,7 +27,8 @@ export default function DashboardLayout() {
       <DashboardHeader
         onDrawerToggle={() => setDrawerOpen(!drawerOpen)}
         drawerOpen={drawerOpen}
-        avatarUrl={profile?.image}
+        avatarUrl={profile?.image ?? undefined}
+        profile={profile}
         isMobile={isTablet}
       />
 

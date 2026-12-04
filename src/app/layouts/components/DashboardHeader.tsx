@@ -25,10 +25,13 @@ import {
 import MenuIcon from "@mui/icons-material/Menu";
 import { ShoppingCartOutlined } from "@mui/icons-material";
 import { useCart } from "../../../features/new-order/context/cartContext";
+import type { User } from "../../../features/auth/type";
+import ProfileDialog from "./ProfileDialog";
+import { BASE_URL } from "../../../api/baseApi";
 
 type Props = {
   drawerOpen: boolean;
-  avatarUrl?: string;
+  profile: User | null;
   onDrawerToggle: () => void;
   isMobile: boolean;
 };
@@ -36,14 +39,19 @@ type Props = {
 export default function DashboardHeader({
   drawerOpen,
   onDrawerToggle,
-  avatarUrl,
+  profile,
   isMobile,
 }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const { openCart, totalItems } = useCart();
+
+  const avatarUrl = profile?.image
+    ? `${BASE_URL}/images/user/${profile.image}`
+    : "";
 
   function handleMenuOpen(event: MouseEvent<HTMLElement>) {
     setAnchorEl(event.currentTarget);
@@ -55,6 +63,11 @@ export default function DashboardHeader({
 
   function handleCartOpen() {
     openCart();
+  }
+
+  function handleProfileOpen() {
+    handleMenuClose();
+    setProfileOpen(true);
   }
 
   function performLogout() {
@@ -121,7 +134,7 @@ export default function DashboardHeader({
               anchorEl={anchorEl}
               onClose={handleMenuClose}
             >
-              <MenuItem onClick={handleMenuClose}>
+              <MenuItem onClick={handleProfileOpen}>
                 <ListItemIcon>
                   <PersonIcon fontSize="small" />
                 </ListItemIcon>
@@ -138,6 +151,12 @@ export default function DashboardHeader({
           </Box>
         </Stack>
       </Toolbar>
+
+      <ProfileDialog
+        open={profileOpen}
+        profile={profile}
+        onClose={() => setProfileOpen(false)}
+      />
     </AppBar>
   );
 }
