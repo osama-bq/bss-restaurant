@@ -81,6 +81,9 @@ export default function OrderActions({ order }: Props) {
           sx={{
             whiteSpace: "nowrap",
             bgcolor: `${getStatusColor(nextStatus)}.main`,
+            display: "block",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
           }}
         >
           {nextStatus === "Confirmed" ? "Confirm" : `Mark ${nextStatus}`}
