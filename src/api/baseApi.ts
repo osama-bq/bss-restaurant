@@ -6,8 +6,7 @@ import {
   type FetchBaseQueryError,
 } from "@reduxjs/toolkit/query/react";
 
-import { clearSession, refreshAccessToken } from "../app/auth/authRefresh";
-import { notify } from "../components/Notifier";
+import { refreshAccessToken } from "../app/auth/authRefresh";
 
 export const BASE_URL = "https://bssrms.runasp.net";
 
@@ -48,49 +47,45 @@ const baseQueryWithRefresh: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  /*
-   * First attempt.
-   */
-  let result = await rawBaseQuery(args, api, extraOptions);
+  const skipAuth =
+    typeof args === "object" && args !== null && args.skipAuth === true;
+
+  const result = await rawBaseQuery(args, api, extraOptions);
 
   /*
-   * Anything other than 401 is returned normally.
+   * Only a 401 on an authenticated request means "access token rejected".
+   * (A 401 from /SignIn means "wrong password" - never refresh for that.)
    */
-  if (result.error?.status !== 401) {
+  if (skipAuth || result.error?.status !== 401) {
     return result;
   }
 
   /*
-   * The access token is invalid/expired.
-   *
-   * refreshAccessToken() contains the shared refresh lock.
-   *
-   * If another request is already refreshing, this call
-   * simply waits for that same Promise.
+   * Which token did THIS request actually send? If the stored token is
+   * different by now, another request/tab has already refreshed and
+   * refreshAccessToken() skips straight to "ok" - no second refresh.
    */
-  const refreshSucceeded = await refreshAccessToken();
+  const sentToken =
+    result.meta?.request.headers
+      .get("Authorization")
+      ?.replace(/^Bearer\s+/i, "") ?? null;
+
+  const outcome = await refreshAccessToken(sentToken);
 
   /*
-   * Refresh failed.
+   * "expired": the session was cleared and the user was sent to /login
+   *            by authRefresh.
+   * "transient": we could not reach the refresh endpoint. The session is
+   *            kept, this request simply fails and can be retried.
    */
-  if (!refreshSucceeded) {
-    // notify.error(
-    //   "Your session has expired while loading data. Please log in again.",
-    // );
-    clearSession();
-
+  if (outcome !== "ok") {
     return result;
   }
 
   /*
-   * Refresh succeeded.
-   *
-   * prepareHeaders() will now read the NEW token from
-   * localStorage and attach it to the retry.
+   * prepareHeaders() now reads the NEW token from localStorage.
    */
-  result = await rawBaseQuery(args, api, extraOptions);
-
-  return result;
+  return rawBaseQuery(args, api, extraOptions);
 };
 
 export const baseApi = createApi({

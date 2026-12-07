@@ -1,5 +1,6 @@
 import { redirect } from "react-router-dom";
 import { authApi } from "../../api/auth.api";
+import { setSession } from "../../app/auth/authRefresh";
 import { store } from "../../app/store";
 import { notify } from "../../components/Notifier";
 
@@ -38,9 +39,11 @@ export async function loginAction({
       )
       .unwrap();
 
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("refreshToken", data.refreshToken);
-    localStorage.setItem("refreshTokenExpiryTime", data.refreshTokenExpiryTime);
+    setSession({
+      token: data.token,
+      refreshToken: data.refreshToken,
+      refreshTokenExpiryTime: data.refreshTokenExpiryTime,
+    });
 
     notify.success("Login successful!");
     return redirect("/");

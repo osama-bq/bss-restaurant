@@ -27,7 +27,9 @@ import { ShoppingCartOutlined } from "@mui/icons-material";
 import { useCart } from "../../../features/new-order/context/cartContext";
 import type { User } from "../../../features/auth/type";
 import ProfileDialog from "./ProfileDialog";
-import { BASE_URL } from "../../../api/baseApi";
+import { BASE_URL, baseApi } from "../../../api/baseApi";
+import { clearSession } from "../../auth/authRefresh";
+import { store } from "../../store";
 
 type Props = {
   drawerOpen: boolean;
@@ -71,9 +73,8 @@ export default function DashboardHeader({
   }
 
   function performLogout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("refreshTokenExpiryTime");
+    clearSession();
+    store.dispatch(baseApi.util.resetApiState()); // don't leak cached data to the next user
     navigate("/login");
   }
 
