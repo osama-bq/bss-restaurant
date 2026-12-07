@@ -73,6 +73,7 @@ export default function DashboardSidebar({ open }: Props) {
               key={path}
               component={NavLink}
               to={path}
+              end
               label={isMobile ? undefined : title}
               icon={<Icon />}
               sx={{

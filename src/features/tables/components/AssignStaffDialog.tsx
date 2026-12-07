@@ -14,6 +14,7 @@ import {
   Stack,
   TextField,
   Typography,
+  CircularProgress,
 } from "@mui/material";
 import { useMemo, useState } from "react";
 import { BASE_URL } from "../../../api/baseApi";
@@ -141,48 +142,60 @@ export default function AssignStaffDialog({
               : "No employees match your search."}
           </Typography>
         ) : (
-          <List sx={{ maxHeight: 360, overflowY: "auto", px: 1 }}>
-            {available.map((employee) => {
-              const isChecked = selected.includes(employee.id);
+          <>
+            {isSubmitting && (
+              <CircularProgress
+                sx={{
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  transform: "translate(-50%, -50%)",
+                }}
+              />
+            )}
+            <List sx={{ maxHeight: 360, overflowY: "auto", px: 1 }}>
+              {available.map((employee) => {
+                const isChecked = selected.includes(employee.id);
 
-              return (
-                <ListItem key={employee.id} disablePadding>
-                  <ListItemButton
-                    onClick={() => toggle(employee.id)}
-                    disabled={isSubmitting}
-                    sx={{ borderRadius: 1 }}
-                  >
-                    <Checkbox
-                      edge="start"
-                      checked={isChecked}
+                return (
+                  <ListItem key={employee.id} disablePadding>
+                    <ListItemButton
+                      onClick={() => toggle(employee.id)}
                       disabled={isSubmitting}
-                      tabIndex={-1}
-                      disableRipple
-                      sx={{ mr: 1 }}
-                    />
+                      sx={{ borderRadius: 1 }}
+                    >
+                      <Checkbox
+                        edge="start"
+                        checked={isChecked}
+                        disabled={isSubmitting}
+                        tabIndex={-1}
+                        disableRipple
+                        sx={{ mr: 1 }}
+                      />
 
-                    <ListItemAvatar>
-                      <Avatar
-                        src={
-                          employee.user.image
-                            ? `${BASE_URL}/images/user/${employee.user.image}`
-                            : ""
-                        }
-                        alt={employee.user.fullName}
-                      >
-                        {employee.user.fullName.charAt(0)}
-                      </Avatar>
-                    </ListItemAvatar>
+                      <ListItemAvatar>
+                        <Avatar
+                          src={
+                            employee.user.image
+                              ? `${BASE_URL}/images/user/${employee.user.image}`
+                              : ""
+                          }
+                          alt={employee.user.fullName}
+                        >
+                          {employee.user.fullName.charAt(0)}
+                        </Avatar>
+                      </ListItemAvatar>
 
-                    <ListItemText
-                      primary={employee.user.fullName}
-                      secondary={employee.designation}
-                    />
-                  </ListItemButton>
-                </ListItem>
-              );
-            })}
-          </List>
+                      <ListItemText
+                        primary={employee.user.fullName}
+                        secondary={employee.designation}
+                      />
+                    </ListItemButton>
+                  </ListItem>
+                );
+              })}
+            </List>
+          </>
         )}
       </DialogContent>
 
