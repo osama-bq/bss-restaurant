@@ -27,7 +27,6 @@ export default function DashboardLayout() {
       <DashboardHeader
         onDrawerToggle={() => setDrawerOpen(!drawerOpen)}
         drawerOpen={drawerOpen}
-        avatarUrl={profile?.image ?? undefined}
         profile={profile}
         isMobile={isTablet}
       />
