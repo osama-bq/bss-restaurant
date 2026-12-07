@@ -128,6 +128,7 @@ export default function TableFormDialog({ open, mode, table, onClose }: Props) {
           component="form"
           id="table-form"
           onSubmit={handleSubmit(onSubmit)}
+          noValidate
         >
           <Grid size={12}>
             <Controller
@@ -151,6 +152,7 @@ export default function TableFormDialog({ open, mode, table, onClose }: Props) {
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
+              required
               fullWidth
               label="Table number"
               {...register("tableNumber", {
@@ -163,6 +165,7 @@ export default function TableFormDialog({ open, mode, table, onClose }: Props) {
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
+              required
               fullWidth
               label="Number of seats"
               type="number"

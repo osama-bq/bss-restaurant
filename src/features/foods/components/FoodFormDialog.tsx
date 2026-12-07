@@ -187,6 +187,7 @@ export default function FoodFormDialog({ open, mode, food, onClose }: Props) {
           onSubmit={handleSubmit(onSubmit)}
           divider={<Divider flexItem />}
           spacing={3}
+          noValidate
         >
           <FormSection
             title="Food image"
@@ -219,6 +220,7 @@ export default function FoodFormDialog({ open, mode, food, onClose }: Props) {
           >
             <Grid size={{ xs: 12 }}>
               <TextField
+                required
                 fullWidth
                 label="Food name"
                 {...register("name", {
@@ -248,6 +250,7 @@ export default function FoodFormDialog({ open, mode, food, onClose }: Props) {
           >
             <Grid size={{ xs: 12, sm: 4 }}>
               <TextField
+                required
                 fullWidth
                 type="number"
                 label="Base price"
