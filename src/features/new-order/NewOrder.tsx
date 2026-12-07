@@ -1,4 +1,5 @@
 import { Stack } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useGetTablesQuery } from "../../api/tables.api";
 import TableSelector from "./components/TableSelector";
 import EmptyTableState from "./components/EmptyTableState";
@@ -47,7 +48,8 @@ export default function NewOrderPage() {
             px: { md: 2, xs: 1.8 },
             py: { md: 2, xs: 1 },
             height: { md: "calc(100vh - 115px)", xs: "calc(100vh - 170px)" },
-            boxShadow: "inset 0 0 6px 2px rgba(0, 0, 0, 0.2)",
+            boxShadow: (theme) =>
+              `inset 0 0 6px 2px ${alpha(theme.palette.text.primary, 0.1)}`,
           }}
         >
           <Stack

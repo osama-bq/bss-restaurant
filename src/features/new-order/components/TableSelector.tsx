@@ -7,12 +7,12 @@ import {
   Skeleton,
   Stack,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import type { Table } from "../../tables/types";
 import { BASE_URL } from "../../../api/baseApi";
 import ErrorState from "../../../components/ErrorState";
-import { theme } from "../../../theme/theme";
-import { useMediaQuery } from "@mui/material";
 
 type Props = {
   tables: Table[];
@@ -31,6 +31,7 @@ export default function TableSelector({
   onSelect,
   onRetry,
 }: Props) {
+  const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   if (isLoading) {

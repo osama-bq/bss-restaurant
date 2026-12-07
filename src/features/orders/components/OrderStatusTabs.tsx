@@ -1,4 +1,5 @@
 import { Paper, Tab, Tabs } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 
 import { ORDER_STATUSES, type OrderStatusValue } from "../types";
 
@@ -22,7 +23,7 @@ export default function OrderStatusTabs({ value, onChange }: Props) {
         onChange={(_, newValue) => onChange(newValue)}
         variant="scrollable"
         scrollButtons={false}
-        sx={{
+        sx={(theme) => ({
           minHeight: 44,
 
           "& .MuiTabs-indicator": {
@@ -50,12 +51,21 @@ export default function OrderStatusTabs({ value, onChange }: Props) {
             justifyContent: "center",
           },
 
-          "& .Mui-selected": {
-            color: "text.primary",
-            bgcolor: "background.paper",
-            boxShadow: "0 0 10px 2px rgba(100, 100, 100, 0.1)",
+          "& .MuiTab-root.Mui-selected": {
+            color:
+              theme.palette.mode === "dark"
+                ? "text.primary"
+                : "primary.main",
+            bgcolor:
+              theme.palette.mode === "dark"
+                ? "action.selected"
+                : "background.paper",
+            boxShadow: `0 0 10px 2px ${alpha(
+              theme.palette.text.primary,
+              0.1,
+            )}`,
           },
-        }}
+        })}
       >
         <Tab value="all" label="All Orders" />
 

@@ -23,13 +23,18 @@ import {
   getTitleFromPathname,
 } from "../navConfig";
 import MenuIcon from "@mui/icons-material/Menu";
-import { ShoppingCartOutlined } from "@mui/icons-material";
+import {
+  DarkModeOutlined,
+  LightModeOutlined,
+  ShoppingCartOutlined,
+} from "@mui/icons-material";
 import { useCart } from "../../../features/new-order/context/cartContext";
 import type { User } from "../../../features/auth/type";
 import ProfileDialog from "./ProfileDialog";
 import { BASE_URL, baseApi } from "../../../api/baseApi";
 import { clearSession } from "../../auth/authRefresh";
 import { store } from "../../store";
+import { useThemeMode } from "../../../theme/themeMode";
 
 type Props = {
   drawerOpen: boolean;
@@ -50,6 +55,7 @@ export default function DashboardHeader({
   const [profileOpen, setProfileOpen] = useState(false);
 
   const { openCart, totalItems } = useCart();
+  const { mode, toggleMode } = useThemeMode();
 
   const avatarUrl = profile?.image
     ? `${BASE_URL}/images/user/${profile.image}`
@@ -109,16 +115,42 @@ export default function DashboardHeader({
           {getTitleFromPathname(location.pathname)}
         </Typography>
 
-        <Stack direction="row" spacing={2} sx={{ ml: "auto" }}>
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{ ml: "auto", alignItems: "center" }}
+        >
+          <Tooltip
+            title={
+              mode === "dark" ? "Switch to light theme" : "Switch to dark theme"
+            }
+          >
+            <IconButton
+              color="inherit"
+              aria-label={
+                mode === "dark"
+                  ? "Switch to light theme"
+                  : "Switch to dark theme"
+              }
+              onClick={toggleMode}
+            >
+              {mode === "dark" ? <LightModeOutlined /> : <DarkModeOutlined />}
+            </IconButton>
+          </Tooltip>
+
           <Box sx={{ display: "flex", alignItems: "center" }}>
             <Tooltip title="Cart">
-              <IconButton onClick={handleCartOpen} sx={{ p: 0 }}>
+              <IconButton
+                color="inherit"
+                onClick={handleCartOpen}
+                sx={{ p: 0 }}
+              >
                 <Badge
                   badgeContent={totalItems}
                   color="secondary"
                   sx={{ mr: { md: 1 } }}
                 >
-                  <ShoppingCartOutlined sx={{ color: "white" }} />
+                  <ShoppingCartOutlined />
                 </Badge>
               </IconButton>
             </Tooltip>

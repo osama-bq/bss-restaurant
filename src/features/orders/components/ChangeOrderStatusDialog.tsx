@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   Button,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -84,16 +83,15 @@ export default function ChangeOrderStatusDialog({
             }}
           >
             {statuses.map((item) => (
-              <MenuItem key={item} value={item}>
-                <Chip
-                  size="small"
-                  label={item}
-                  sx={{
-                    color: `${getStatusColor(item)}.main`,
-                    borderColor: `${getStatusColor(item)}.main`,
-                  }}
-                  variant="outlined"
-                />
+              <MenuItem
+                key={item}
+                value={item}
+                sx={{
+                  color: `${getStatusColor(item)}.main`,
+                  borderColor: `${getStatusColor(item)}.main`,
+                }}
+              >
+                {item}
               </MenuItem>
             ))}
           </TextField>

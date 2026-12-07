@@ -29,7 +29,7 @@ function App() {
 
   return (
     <Provider store={store}>
-      <CssBaseline />
+      <CssBaseline enableColorScheme />
       <AuthSessionManager />
       <CartProvider>
         <RouterProvider router={router} />

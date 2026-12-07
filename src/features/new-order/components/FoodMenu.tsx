@@ -5,6 +5,8 @@ import {
   Stack,
   TextField,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import FoodCard from "./FoodCard";
 import { useGetFoodsQuery } from "../../../api/foods.api";
@@ -16,8 +18,6 @@ import OrderSummary from "./OrderSummary";
 import { useEffect, useState } from "react";
 import ErrorState from "../../../components/ErrorState";
 import EmptyState from "../../../components/EmptyState";
-import { theme } from "../../../theme/theme";
-import { useMediaQuery } from "@mui/material";
 
 type Props = {
   table: Table | null;
@@ -65,6 +65,7 @@ export default function FoodMenu({
 
   const foods = currentData?.data ?? [];
 
+  const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   return (

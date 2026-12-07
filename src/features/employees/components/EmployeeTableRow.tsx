@@ -157,7 +157,8 @@ export default function EmployeeTableRow({
               aria-label="Employee edit"
               onClick={() => onEdit(employee)}
               sx={{
-                border: "1px solid #EEF0F3",
+                border: 1,
+                borderColor: "divider",
                 borderRadius: 1,
                 width: 36,
                 height: 36,
@@ -171,7 +172,8 @@ export default function EmployeeTableRow({
               aria-label="Employee delete"
               onClick={() => onDelete(employee)}
               sx={{
-                border: "1px solid #EEF0F3",
+                border: 1,
+                borderColor: "divider",
                 borderRadius: 1,
                 width: 36,
                 height: 36,
