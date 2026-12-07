@@ -13,6 +13,12 @@ type Props = {
   onChange: (value: ImagePickerValue | null) => void;
   label?: string;
   disabled?: boolean;
+  /**
+   * Edit forms require an image because the API cannot clear an existing one.
+   * When required, the remove button is hidden and an asterisk is shown.
+   */
+  required?: boolean;
+  error?: string;
 };
 
 export default function ImagePicker({
@@ -20,6 +26,8 @@ export default function ImagePicker({
   onChange,
   label = "Image Preview",
   disabled = false,
+  required = false,
+  error,
 }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -49,6 +57,11 @@ export default function ImagePicker({
     <Stack spacing={1}>
       <Typography variant="body2" sx={{ fontWeight: 600 }}>
         {label}
+        {required && (
+          <Box component="span" sx={{ color: "error.main" }}>
+            {" *"}
+          </Box>
+        )}
       </Typography>
 
       <Stack
@@ -101,10 +114,11 @@ export default function ImagePicker({
               {value ? "Change image" : "Choose image"}
             </Button>
 
-            {value && (
+            {value && !required && (
               <IconButton
                 size="small"
                 disabled={disabled}
+                aria-label="Remove image"
                 onClick={() => onChange(null)}
               >
                 <Close fontSize="small" />
@@ -112,8 +126,11 @@ export default function ImagePicker({
             )}
           </Stack>
 
-          <Typography variant="caption" color="text.secondary">
-            JPG, PNG or other image formats
+          <Typography
+            variant="caption"
+            color={error ? "error" : "text.secondary"}
+          >
+            {error ?? "JPG, PNG or other image formats"}
           </Typography>
         </Stack>
       </Stack>

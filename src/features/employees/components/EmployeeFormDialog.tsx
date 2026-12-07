@@ -137,15 +137,11 @@ export default function EmployeeFormDialog({
     control,
     handleSubmit,
     reset,
-    setValue,
-    watch,
     setError,
     formState: { errors },
   } = useForm<EmployeeFormValues>({
     defaultValues: getDefaultValues(employee),
   });
-
-  const image = watch("image");
 
   useEffect(() => {
     if (open) {
@@ -302,10 +298,22 @@ export default function EmployeeFormDialog({
             description="Shown across the app next to the employee's name."
           >
             <Grid size={{ xs: 12, sm: 12 }}>
-              <ImagePicker
-                value={image}
-                disabled={isSubmitting}
-                onChange={(value) => setValue("image", value)}
+              <Controller
+                control={control}
+                name="image"
+                rules={{
+                  validate: (value) =>
+                    !isEdit || Boolean(value) || "Image is required.",
+                }}
+                render={({ field, fieldState }) => (
+                  <ImagePicker
+                    value={field.value}
+                    disabled={isSubmitting}
+                    required={isEdit}
+                    error={fieldState.error?.message}
+                    onChange={field.onChange}
+                  />
+                )}
               />
             </Grid>
           </FormSection>

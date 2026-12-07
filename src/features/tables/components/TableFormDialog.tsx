@@ -9,7 +9,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import {
   useCreateTableMutation,
@@ -61,16 +61,13 @@ export default function TableFormDialog({ open, mode, table, onClose }: Props) {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
-    setValue,
-    watch,
     formState: { errors },
   } = useForm<TableFormValues>({
     defaultValues: getDefaultValues(table),
   });
-
-  const image = watch("image");
 
   useEffect(() => {
     if (open) {
@@ -133,10 +130,22 @@ export default function TableFormDialog({ open, mode, table, onClose }: Props) {
           onSubmit={handleSubmit(onSubmit)}
         >
           <Grid size={12}>
-            <ImagePicker
-              value={image}
-              disabled={isSubmitting}
-              onChange={(value) => setValue("image", value)}
+            <Controller
+              control={control}
+              name="image"
+              rules={{
+                validate: (value) =>
+                  !isEdit || Boolean(value) || "Image is required.",
+              }}
+              render={({ field, fieldState }) => (
+                <ImagePicker
+                  value={field.value}
+                  disabled={isSubmitting}
+                  required={isEdit}
+                  error={fieldState.error?.message}
+                  onChange={field.onChange}
+                />
+              )}
             />
           </Grid>
 

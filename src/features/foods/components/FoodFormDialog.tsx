@@ -82,14 +82,12 @@ export default function FoodFormDialog({ open, mode, food, onClose }: Props) {
     control,
     handleSubmit,
     reset,
-    setValue,
     watch,
     formState: { errors },
   } = useForm<FoodFormValues>({
     defaultValues: getDefaultValues(food),
   });
 
-  const image = watch("image");
   const price = watch("price");
   const discountType = watch("discountType");
   const discount = watch("discount");
@@ -195,10 +193,22 @@ export default function FoodFormDialog({ open, mode, food, onClose }: Props) {
             description="Shown in the menu and order screens."
           >
             <Grid size={{ xs: 12 }}>
-              <ImagePicker
-                value={image}
-                disabled={isSubmitting}
-                onChange={(value) => setValue("image", value)}
+              <Controller
+                control={control}
+                name="image"
+                rules={{
+                  validate: (value) =>
+                    !isEdit || Boolean(value) || "Image is required.",
+                }}
+                render={({ field, fieldState }) => (
+                  <ImagePicker
+                    value={field.value}
+                    disabled={isSubmitting}
+                    required={isEdit}
+                    error={fieldState.error?.message}
+                    onChange={field.onChange}
+                  />
+                )}
               />
             </Grid>
           </FormSection>
