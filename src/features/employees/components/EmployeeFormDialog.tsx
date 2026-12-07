@@ -31,6 +31,11 @@ import { employeesApi } from "../../../api/employees.api";
 
 import ImagePicker from "../../../components/ImagePicker";
 import { getApiErrorMessage, notify } from "../../../components/Notifier";
+import {
+  isValidEmail,
+  isValidNid,
+  isValidPhone,
+} from "../../../utils/validation";
 
 const IMAGE_BASE_URL = "https://bssrms.runasp.net/images/user/";
 
@@ -163,17 +168,26 @@ export default function EmployeeFormDialog({
 
     const employees = result.data;
 
-    const emailExists = employees.some(
-      (employee) =>
-        employee.user?.email?.toLowerCase() === values.email.toLowerCase(),
+    // In edit mode the current employee is part of the list, so ignore it
+    // when checking for duplicates.
+    const otherEmployees = employees.filter(
+      (item) => item.id !== employee?.id,
     );
 
-    const phoneExists = employees.some(
-      (employee) => employee.user?.phoneNumber === values.phoneNumber,
+    const email = values.email.trim().toLowerCase();
+    const phoneNumber = values.phoneNumber.trim();
+    const nid = values.nid.trim();
+
+    const emailExists = otherEmployees.some(
+      (item) => item.user?.email?.trim().toLowerCase() === email,
     );
 
-    const nidExists = employees.some(
-      (employee) => employee.user?.nid === values.nid,
+    const phoneExists = otherEmployees.some(
+      (item) => item.user?.phoneNumber?.trim() === phoneNumber,
+    );
+
+    const nidExists = otherEmployees.some(
+      (item) => item.user?.nid?.trim() === nid,
     );
 
     if (emailExists) {
@@ -333,7 +347,6 @@ export default function EmployeeFormDialog({
                 })}
                 helperText={errors.firstName?.message}
               />
-              <p>{errors?.firstName?.message}</p>
             </Grid>
 
             <Grid size={{ xs: 12, sm: 4 }}>
@@ -466,6 +479,8 @@ export default function EmployeeFormDialog({
                 type="email"
                 {...register("email", {
                   required: "Email is required",
+                  validate: (value) =>
+                    isValidEmail(value) || "Enter a valid email address",
                 })}
                 error={!!errors.email}
                 helperText={errors.email?.message}
@@ -477,9 +492,15 @@ export default function EmployeeFormDialog({
                 required
                 fullWidth
                 label="Phone number"
-                type="number"
+                type="tel"
+                slotProps={{
+                  htmlInput: { inputMode: "tel", maxLength: 16 },
+                }}
                 {...register("phoneNumber", {
                   required: "Phone number is required",
+                  validate: (value) =>
+                    isValidPhone(value) ||
+                    "Enter a valid phone number (7-15 digits, optional +)",
                 })}
                 error={!!errors.phoneNumber}
                 helperText={errors.phoneNumber?.message}
@@ -491,9 +512,14 @@ export default function EmployeeFormDialog({
                 required
                 fullWidth
                 label="NID"
-                type="number"
+                type="text"
+                slotProps={{
+                  htmlInput: { inputMode: "numeric", maxLength: 17 },
+                }}
                 {...register("nid", {
                   required: "NID is required",
+                  validate: (value) =>
+                    isValidNid(value) || "NID must be 10-17 digits",
                 })}
                 error={!!errors.nid}
                 helperText={errors.nid?.message}

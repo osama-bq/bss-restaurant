@@ -17,6 +17,7 @@ import {
   Typography,
 } from "@mui/material";
 import { BASE_URL } from "../../../api/baseApi";
+import { isValidPhone } from "../../../utils/validation";
 import { useCart } from "../context/cartContext";
 
 export default function CartDrawer() {
@@ -33,6 +34,11 @@ export default function CartDrawer() {
     placeOrder,
     isPlacingOrder,
   } = useCart();
+
+  const phoneError =
+    phone.trim() !== "" && !isValidPhone(phone)
+      ? "Enter a valid phone number (7-15 digits, optional +)"
+      : "";
 
   return (
     <Drawer
@@ -197,9 +203,12 @@ export default function CartDrawer() {
             placeholder="Optional"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
+            error={!!phoneError}
+            helperText={phoneError || "Optional"}
             slotProps={{
               htmlInput: {
                 inputMode: "tel",
+                maxLength: 16,
               },
             }}
           />
@@ -208,7 +217,7 @@ export default function CartDrawer() {
             fullWidth
             variant="contained"
             size="large"
-            disabled={items.length === 0 || isPlacingOrder}
+            disabled={items.length === 0 || isPlacingOrder || !!phoneError}
             onClick={placeOrder}
           >
             {isPlacingOrder ? "Placing order..." : "Place order"}
